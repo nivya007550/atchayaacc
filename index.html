@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Money Manager Pro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --green:#2e7d32;--green-bg:#e8f5e9;
+  --red:#c62828;--red-bg:#ffebee;
+  --orange:#e65100;--orange-bg:#fff3e0;
+  --blue:#1565c0;--blue-bg:#e3f2fd;
+  --indigo:#3949ab;--indigo-bg:#e8eaf6;
+  --purple:#6a1b9a;--purple-bg:#f3e5f5;
+  --teal:#00695c;--teal-bg:#e0f2f1;
+  --amber:#e65100;--amber-bg:#fff8e1;
+  --border:#e8e8e8;--bg:#f7f8fc;--card:#fff;
+  --text:#1a1a2e;--text2:#6b7280;--text3:#9ca3af;
+  --nav-h:60px;--r:14px;--r-sm:8px;
+}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── LOGIN ── */
+#login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:linear-gradient(145deg,#0d47a1 0%,#1976d2 55%,#42a5f5 100%);position:fixed;inset:0;z-index:1000;transition:opacity .4s,transform .4s;}
+#login-screen.hide{opacity:0;transform:translateY(-30px);pointer-events:none;}
+.login-logo{width:76px;height:76px;background:rgba(255,255,255,.15);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:16px;backdrop-filter:blur(8px);}
+.login-title{font-size:28px;font-weight:900;color:#fff;margin-bottom:4px;letter-spacing:-.5px;}
+.login-sub{font-size:13px;color:rgba(255,255,255,.75);margin-bottom:32px;}
+.login-card{background:#fff;border-radius:24px;padding:28px 22px;width:100%;max-width:380px;box-shadow:0 24px 48px rgba(0,0,0,.2);}
+.lc-title{font-size:17px;font-weight:800;color:var(--text);margin-bottom:18px;}
+.lf{margin-bottom:13px;}
+.ll{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:.5px;}
+.li{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;color:var(--text);font-family:'Nunito',sans-serif;transition:border-color .2s;}
+.li:focus{outline:none;border-color:var(--blue);}
+.l-btn{width:100%;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:4px;transition:background .2s;}
+.l-btn:active{background:#0d47a1;}
+.l-err{color:var(--red);font-size:12px;margin-top:6px;display:none;font-weight:700;}
+.demo-btn{width:100%;padding:11px;background:transparent;color:var(--blue);border:1.5px solid var(--blue);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:8px;}
+.l-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:12px;}
+
+/* ── APP SHELL ── */
+#app{display:none;flex-direction:column;min-height:100vh;max-width:480px;margin:0 auto;background:var(--card);}
+#app.visible{display:flex;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 9px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
+.tb-title{font-size:16px;font-weight:900;color:var(--text);}
+.tb-sub{font-size:10px;color:var(--text2);margin-top:1px;font-weight:600;}
+.content{flex:1;overflow-y:auto;padding:13px 13px calc(var(--nav-h)+13px);}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:var(--nav-h);background:var(--card);border-top:1px solid var(--border);display:flex;z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,.07);}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border:none;background:transparent;color:var(--text3);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;padding:4px 0;}
+.nb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.nb.active{color:var(--blue);}
+.nb.active svg{stroke:var(--blue);}
+
+/* ── CARDS ── */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 13px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.sv{font-size:17px;font-weight:900;margin-top:2px;}
+.sl{font-size:9px;color:var(--blue);margin-top:2px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;}
+.si{font-size:19px;margin-bottom:2px;}
+.sec-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:11px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.sec-hdr{padding:10px 13px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:#fafbff;}
+.sec-hdr-t{font-size:12px;font-weight:800;color:var(--text);}
+
+/* ── TX ITEMS ── */
+.tx-item{display:flex;align-items:center;gap:9px;padding:10px 13px;border-bottom:1px solid var(--border);}
+.tx-item:last-child{border-bottom:none;}
+.row-income{background:#fffde7;}
+.row-expense{background:#fff8f0;}
+.tx-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.tx-info{flex:1;min-width:0;}
+.tx-desc{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-meta{font-size:10px;color:var(--text2);margin-top:1px;font-weight:600;}
+.tx-amt{font-size:13px;font-weight:900;flex-shrink:0;}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;}
+.b-income{background:var(--green-bg);color:var(--green);}
+.b-expense{background:var(--orange-bg);color:var(--orange);}
+.b-salary{background:var(--blue-bg);color:var(--blue);}
+.b-advance{background:var(--purple-bg);color:var(--purple);}
+.b-wage{background:var(--teal-bg);color:var(--teal);}
+.b-lent{background:var(--orange-bg);color:var(--orange);}
+.b-borrowed{background:var(--indigo-bg);color:var(--indigo);}
+.b-settled{background:var(--green-bg);color:var(--green);}
+.b-pending{background:#fff8e1;color:#f57f17;}
+.b-paid{background:var(--green-bg);color:var(--green);}
+.b-unpaid{background:var(--red-bg);color:var(--red);}
+.b-partial{background:var(--amber-bg);color:var(--amber);}
+
+/* ── BUTTONS ── */
+.btn{padding:7px 13px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--card);color:var(--text2);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-weight:700;font-family:'Nunito',sans-serif;transition:all .15s;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue);}
+.btn-success{background:var(--green);color:#fff;border-color:var(--green);}
+.btn-danger{background:var(--red);color:#fff;border-color:var(--red);}
+.btn-purple{background:var(--purple);color:#fff;border-color:var(--purple);}
+.btn-teal{background:var(--teal);color:#fff;border-color:var(--teal);}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px;}
+.bico{padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--text2);}
+.bico svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.bico.danger{color:var(--red);border-color:#ffcdd2;}
+.bico.success{color:var(--green);border-color:#c8e6c9;}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:calc(var(--nav-h)+13px);right:calc(50% - min(240px,50vw) + 13px);width:50px;height:50px;border-radius:50%;background:var(--blue);color:#fff;border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(21,101,192,.45);z-index:99;}
+.fab:active{transform:scale(.92);}
+
+/* ── MODAL ── */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:200;}
+.modal{background:var(--card);border-radius:var(--r) var(--r) 0 0;padding:18px 16px 30px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;}
+.mdrag{width:38px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 14px;}
+.mt{font-size:15px;font-weight:900;margin-bottom:13px;color:var(--text);}
+.fg{margin-bottom:10px;}
+.fl{font-size:10px;color:var(--text2);margin-bottom:3px;display:block;font-weight:800;text-transform:uppercase;letter-spacing:.4px;}
+.fi{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:13px;color:var(--text);background:var(--card);font-family:'Nunito',sans-serif;}
+.fi:focus{outline:none;border-color:var(--blue);}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.ma{display:flex;gap:7px;margin-top:14px;}
+.ma .btn{flex:1;justify-content:center;}
+.type-sel{display:flex;border:1.5px solid var(--border);border-radius:var(--r-sm);overflow:hidden;margin-bottom:13px;}
+.to{flex:1;padding:9px;text-align:center;font-size:12px;cursor:pointer;font-weight:800;color:var(--text2);background:#fffde7;border:none;font-family:'Nunito',sans-serif;}
+.to.t-in{background:var(--green-bg);color:var(--green);}
+.to.t-ex{background:var(--orange-bg);color:var(--orange);}
+
+/* ── TABS ── */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:11px;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:8px 13px;font-size:12px;font-weight:800;cursor:pointer;color:var(--text2);border-bottom:2.5px solid transparent;white-space:nowrap;}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+
+/* ── FILTER ── */
+.fbar{display:flex;align-items:center;gap:7px;margin-bottom:11px;overflow-x:auto;scrollbar-width:none;}
+.fbar::-webkit-scrollbar{display:none;}
+.chip-row{display:flex;gap:7px;margin-bottom:11px;overflow-x:auto;scrollbar-width:none;}
+.chip-row::-webkit-scrollbar{display:none;}
+.chip{padding:5px 11px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap;}
+.flow-bar{height:7px;border-radius:4px;overflow:hidden;display:flex;margin:5px 0;}
+.btrack{flex:1;background:#eef0f5;border-radius:4px;height:7px;}
+.bfill{height:7px;border-radius:4px;}
+.br-row{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+.br-label{font-size:11px;color:var(--text);width:90px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;}
+.br-val{font-size:10px;color:var(--text2);width:50px;text-align:right;flex-shrink:0;font-weight:700;}
+.date-range-card{background:#f0f4ff;border:1.5px solid #c5cdf7;border-radius:var(--r);padding:13px;margin-bottom:13px;}
+.preset-btn{padding:4px 9px;border-radius:20px;font-size:10px;font-weight:800;cursor:pointer;border:1.5px solid #c5cdf7;background:#fff;color:var(--indigo);font-family:'Nunito',sans-serif;transition:all .15s;}
+.preset-btn.ap{background:var(--indigo);color:#fff;border-color:var(--indigo);}
+
+/* ── STAFF CARD ── */
+.staff-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.s-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;flex-shrink:0;}
+.person-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.p-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0;}
+.empty{text-align:center;padding:28px 16px;color:var(--text2);font-size:12px;font-weight:700;}
+.empty svg{width:36px;height:36px;stroke:#ccc;fill:none;stroke-width:1.5;margin:0 auto 8px;display:block;}
+.setting-item{display:flex;justify-content:space-between;align-items:center;padding:12px 13px;border-bottom:1px solid var(--border);}
+.setting-item:last-child{border-bottom:none;}
+.s-label{font-size:13px;font-weight:700;color:var(--text);}
+.s-sub{font-size:10px;color:var(--text2);margin-top:2px;}
+.info-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid var(--border);}
+.info-row:last-child{border-bottom:none;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-logo">💸</div>
+  <div class="login-title">Money Manager Pro</div>
+  <div class="login-sub">Expenses · Staff · Reports</div>
+  <div class="login-card">
+    <div class="lc-title">Sign in</div>
+    <div class="lf"><label class="ll">Username</label><input class="li" type="text" id="lu" placeholder="Username" autocomplete="username"></div>
+    <div class="lf"><label class="ll">Password</label><input class="li" type="password" id="lp" placeholder="Password" autocomplete="current-password"></div>
+    <div class="l-err" id="lerr">Incorrect username or password.</div>
+    <button class="l-btn" onclick="doLogin()">Sign In →</button>
+    <button class="demo-btn" onclick="demoLogin()">Try Demo Account</button>
+    <div class="l-hint">Demo: <b>admin</b> / <b>1234</b></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div><div class="tb-title" id="ttitle">💸 Dashboard</div><div class="tb-sub" id="tsub">Welcome</div></div>
+    <div style="display:flex;gap:5px;" id="tactions"></div>
+  </div>
+  <div class="content" id="content"></div>
+  <button class="fab" id="fab" onclick="openAddTx('expense')">+</button>
+  <nav class="bnav">
+    <button class="nb active" id="nav-dashboard" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Home
+    </button>
+    <button class="nb" id="nav-transactions" onclick="showPage('transactions')">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Txns
+    </button>
+    <button class="nb" id="nav-staff" onclick="showPage('staff')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Staff
+    </button>
+    <button class="nb" id="nav-credits" onclick="showPage('credits')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>Credits
+    </button>
+    <button class="nb" id="nav-reports" onclick="showPage('reports')">
+      <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>Reports
+    </button>
+    <button class="nb" id="nav-settings" onclick="showPage('settings')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings
+    </button>
+  </nav>
+</div>
+<div id="modal-root"></div>
+
+<script>
+// ═══ AUTH ═══
+const USERS=[{u:'admin',p:'1234',name:'Admin'},{u:'nivas',p:'nivas123',name:'Nivas'}];
+let CU=null;
+function doLogin(){const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value,er=document.getElementById('lerr'),f=USERS.find(x=>x.u===u&&x.p===p);if(f){er.style.display='none';CU=f;document.getElementById('login-screen').classList.add('hide');setTimeout(()=>{document.getElementById('login-screen').style.display='none';document.getElementById('app').classList.add('visible');render();},400);}else er.style.display='block';}
+function demoLogin(){document.getElementById('lu').value='admin';document.getElementById('lp').value='1234';doLogin();}
+function doLogout(){CU=null;document.getElementById('app').classList.remove('visible');document.getElementById('login-screen').style.display='flex';setTimeout(()=>document.getElementById('login-screen').classList.remove('hide'),10);document.getElementById('lu').value='';document.getElementById('lp').value='';}
+document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('lu').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lp').focus();});
+
+// ═══ CONSTANTS ═══
+const COLORS=['#1976d2','#43a047','#fb8c00','#e53935','#8e24aa','#00acc1','#f4511e','#6d4c41','#546e7a','#00897b'];
+const CAT_ICONS={'Groceries':'🛒','Food & Dining':'🍽️','Transport':'🚗','Housing':'🏠','Utilities':'💡','Healthcare':'🏥','Entertainment':'🎬','Shopping':'🛍️','Education':'📚','Other':'📦','Salary':'💼','Freelance':'💻','Business':'🏢','Investment':'📈','Gift':'🎁','Rental':'🏘️'};
+const CATS_EXP=['Groceries','Food & Dining','Transport','Housing','Utilities','Healthcare','Entertainment','Shopping','Education','Other'];
+const CATS_INC=['Salary','Freelance','Business','Investment','Gift','Rental','Other'];
+const SOURCES=['Cash','UPI','Credit Card','Debit Card','Net Banking','Wallet','Cheque'];
+const AVC=['#1976d2','#2e7d32','#e65100','#6a1b9a','#00838f','#ad1457','#4527a0','#558b2f','#c62828','#00695c'];
+
+// ═══ HELPERS ═══
+function inrF(n){const a=Math.abs(n);const s=a>=1e7?(a/1e7).toFixed(1)+'Cr':a>=1e5?(a/1e5).toFixed(1)+'L':a>=1e3?(a/1e3).toFixed(1)+'K':a.toFixed(0);return(n<0?'-':'')+'₹'+s;}
+function inrFull(n){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:0}).format(n);}
+function today(){return new Date().toISOString().slice(0,10);}
+function fd(d){return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'});}
+function fdl(d){return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+function mName(m){return new Date(m+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'});}
+function ini(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function avc(name){let h=0;for(let c of name)h=c.charCodeAt(0)+((h<<5)-h);return AVC[Math.abs(h)%AVC.length];}
+function gby(arr,key){return arr.reduce((a,e)=>{a[e[key]]=(a[e[key]]||0)+e.amount;return a;},{});}
+function firstDOM(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;}
+function curMonth(){return today().slice(0,7);}
+
+// ═══ STATE ═══
+let S={
+  page:'dashboard',tab:'all',fm:curMonth(),
+  showTxModal:false,showStaffModal:false,showSalModal:false,showCbModal:false,
+  editTxId:null,editStaffId:null,editSalId:null,editCbId:null,
+  staffTab:'list',salTab:'salary',
+  txForm:{date:today(),desc:'',amount:'',category:'Groceries',source:'Cash',notes:'',type:'expense'},
+  staffForm:{name:'',role:'',phone:'',monthlySalary:'',joinDate:today()},
+  salForm:{staffId:'',type:'salary',amount:'',date:today(),month:curMonth(),notes:'',status:'paid'},
+  cbForm:{personName:'',amount:'',type:'lent',date:today(),notes:'',status:'pending',dueDate:''},
+  rFrom:firstDOM(),rTo:today(),rPreset:'month',
+  transactions:[
+    {id:1,date:'2026-04-09',desc:'Grocery Shopping',amount:1000,category:'Groceries',source:'Cash',notes:'',type:'expense'},
+    {id:2,date:'2026-04-08',desc:'April Revenue',amount:50000,category:'Business',source:'Net Banking',notes:'',type:'income'},
+    {id:3,date:'2026-04-07',desc:'Electricity Bill',amount:1800,category:'Utilities',source:'UPI',notes:'',type:'expense'},
+    {id:4,date:'2026-04-03',desc:'Dinner Out',amount:650,category:'Food & Dining',source:'Cash',notes:'',type:'expense'},
+    {id:5,date:'2026-03-28',desc:'March Revenue',amount:48000,category:'Business',source:'Net Banking',notes:'',type:'income'},
+  ],
+  staff:[
+    {id:1,name:'Ravi Kumar',role:'Manager',phone:'9876543210',monthlySalary:25000,joinDate:'2025-01-01'},
+    {id:2,name:'Meena Devi',role:'Assistant',phone:'9876543211',monthlySalary:15000,joinDate:'2025-03-15'},
+    {id:3,name:'Suresh Babu',role:'Driver',phone:'9876543212',monthlySalary:12000,joinDate:'2025-06-01'},
+  ],
+  salaryRecords:[
+    {id:1,staffId:1,type:'salary',amount:25000,date:'2026-04-01',month:'2026-04',notes:'April salary',status:'paid'},
+    {id:2,staffId:2,type:'salary',amount:15000,date:'2026-04-01',month:'2026-04',notes:'April salary',status:'paid'},
+    {id:3,staffId:1,type:'advance',amount:5000,date:'2026-04-05',month:'2026-04',notes:'Advance for rent',status:'paid'},
+    {id:4,staffId:3,type:'salary',amount:12000,date:'2026-04-01',month:'2026-04',notes:'April salary',status:'unpaid'},
+    {id:5,staffId:2,type:'wage',amount:500,date:'2026-04-10',month:'2026-04',notes:'Extra hours',status:'paid'},
+    {id:6,staffId:1,type:'salary',amount:25000,date:'2026-03-01',month:'2026-03',notes:'March salary',status:'paid'},
+  ],
+  creditBalances:[
+    {id:1,personName:'Rahul Sharma',amount:2500,type:'lent',date:'2026-04-01',notes:'For groceries',status:'pending',dueDate:'2026-04-30'},
+    {id:2,personName:'Priya Nair',amount:5000,type:'borrowed',date:'2026-03-20',notes:'Lunch split',status:'pending',dueDate:'2026-04-20'},
+  ]
+};
+
+// ═══ NAVIGATION ═══
+function showPage(p){
+  S.page=p;
+  ['dashboard','transactions','staff','credits','reports','settings'].forEach(x=>{
+    const el=document.getElementById('nav-'+x);
+    if(el)el.classList.toggle('active',x===p);
+  });
+  const fab=document.getElementById('fab');
+  if(fab)fab.style.display=(['settings','reports','staff'].includes(p))?'none':'flex';
+  render();
+}
+
+// ═══ TX MODAL ═══
+function openAddTx(type){S.editTxId=null;S.txForm={date:today(),desc:'',amount:'',category:type==='income'?'Salary':'Groceries',source:'Cash',notes:'',type:type||'expense'};S.showTxModal=true;renderModal();}
+function openEditTx(id){const t=S.transactions.find(x=>x.id===id);S.editTxId=id;S.txForm={...t};S.showTxModal=true;renderModal();}
+function closeTxModal(){S.showTxModal=false;renderModal();}
+function saveTx(){const f=S.txForm;if(!f.date||!f.desc||!f.amount){alert('Fill required fields');return;}const a=parseFloat(f.amount);if(isNaN(a)||a<=0){alert('Enter valid amount');return;}if(S.editTxId)S.transactions=S.transactions.map(t=>t.id===S.editTxId?{...f,id:S.editTxId,amount:a}:t);else S.transactions.push({...f,id:Date.now(),amount:a});closeTxModal();render();}
+function delTx(id){if(!confirm('Delete?'))return;S.transactions=S.transactions.filter(t=>t.id!==id);render();}
+
+// ═══ STAFF MODAL ═══
+function openAddStaff(){S.editStaffId=null;S.staffForm={name:'',role:'',phone:'',monthlySalary:'',joinDate:today()};S.showStaffModal=true;renderModal();}
+function openEditStaff(id){const s=S.staff.find(x=>x.id===id);S.editStaffId=id;S.staffForm={...s};S.showStaffModal=true;renderModal();}
+function closeStaffModal(){S.showStaffModal=false;renderModal();}
+function saveStaff(){const f=S.staffForm;if(!f.name||!f.monthlySalary){alert('Name and salary required');return;}const a=parseFloat(f.monthlySalary);if(isNaN(a)||a<=0){alert('Enter valid salary');return;}if(S.editStaffId)S.staff=S.staff.map(s=>s.id===S.editStaffId?{...f,id:S.editStaffId,monthlySalary:a}:s);else S.staff.push({...f,id:Date.now(),monthlySalary:a});closeStaffModal();render();}
+function delStaff(id){if(!confirm('Delete staff? Their records will remain.'))return;S.staff=S.staff.filter(s=>s.id!==id);render();}
+
+// ═══ SALARY MODAL ═══
+function openAddSal(staffId,type){S.editSalId=null;const m=curMonth();S.salForm={staffId:staffId||'',type:type||'salary',amount:'',date:today(),month:m,notes:'',status:'paid'};if(staffId){const s=S.staff.find(x=>x.id===staffId);if(s&&type==='salary')S.salForm.amount=s.monthlySalary;}S.showSalModal=true;renderModal();}
+function openEditSal(id){const r=S.salaryRecords.find(x=>x.id===id);S.editSalId=id;S.salForm={...r};S.showSalModal=true;renderModal();}
+function closeSalModal(){S.showSalModal=false;renderModal();}
+function saveSal(){const f=S.salForm;if(!f.staffId||!f.amount){alert('Staff and amount required');return;}const a=parseFloat(f.amount);if(isNaN(a)||a<=0){alert('Enter valid amount');return;}if(S.editSalId)S.salaryRecords=S.salaryRecords.map(r=>r.id===S.editSalId?{...f,id:S.editSalId,amount:a,staffId:parseInt(f.staffId)}:r);else S.salaryRecords.push({...f,id:Date.now(),amount:a,staffId:parseInt(f.staffId)});closeSalModal();render();}
+function delSal(id){if(!confirm('Delete record?'))return;S.salaryRecords=S.salaryRecords.filter(r=>r.id!==id);render();}
+function markPaid(id){S.salaryRecords=S.salaryRecords.map(r=>r.id===id?{...r,status:'paid'}:r);render();}
+
+// ═══ CREDIT MODAL ═══
+function openAddCb(){S.editCbId=null;S.cbForm={personName:'',amount:'',type:'lent',date:today(),notes:'',status:'pending',dueDate:''};S.showCbModal=true;renderModal();}
+function openEditCb(id){const c=S.creditBalances.find(x=>x.id===id);S.editCbId=id;S.cbForm={...c};S.showCbModal=true;renderModal();}
+function closeCbModal(){S.showCbModal=false;renderModal();}
+function saveCb(){const f=S.cbForm;if(!f.personName||!f.amount){alert('Person and amount required');return;}const a=parseFloat(f.amount);if(isNaN(a)||a<=0){alert('Enter valid amount');return;}if(S.editCbId)S.creditBalances=S.creditBalances.map(c=>c.id===S.editCbId?{...f,id:S.editCbId,amount:a}:c);else S.creditBalances.push({...f,id:Date.now(),amount:a});closeCbModal();render();}
+function delCb(id){if(!confirm('Delete?'))return;S.creditBalances=S.creditBalances.filter(c=>c.id!==id);render();}
+function settleCb(id){S.creditBalances=S.creditBalances.map(c=>c.id===id?{...c,status:'settled'}:c);render();}
+
+// ═══ REPORT PRESETS ═══
+function setPreset(pr){S.rPreset=pr;const now=new Date();if(pr==='today'){S.rFrom=S.rTo=today();}else if(pr==='week'){const d=new Date(now);d.setDate(d.getDate()-6);S.rFrom=d.toISOString().slice(0,10);S.rTo=today();}else if(pr==='month'){S.rFrom=firstDOM();S.rTo=today();}else if(pr==='3m'){const d=new Date(now);d.setMonth(d.getMonth()-3);S.rFrom=d.toISOString().slice(0,10);S.rTo=today();}else if(pr==='6m'){const d=new Date(now);d.setMonth(d.getMonth()-6);S.rFrom=d.toISOString().slice(0,10);S.rTo=today();}else if(pr==='year'){const d=new Date(now);d.setFullYear(d.getFullYear()-1);S.rFrom=d.toISOString().slice(0,10);S.rTo=today();}else{S.rFrom='';S.rTo='';}render();}
+function rfTx(){return S.transactions.filter(t=>{if(S.rFrom&&t.date<S.rFrom)return false;if(S.rTo&&t.date>S.rTo)return false;return true;});}
+function rfSal(){return S.salaryRecords.filter(r=>{if(S.rFrom&&r.date<S.rFrom)return false;if(S.rTo&&r.date>S.rTo)return false;return true;});}
+
+// ═══ FILTERED TX ═══
+function filteredTx(){let t=S.transactions;if(S.fm)t=t.filter(x=>x.date.startsWith(S.fm));if(S.tab==='income')t=t.filter(x=>x.type==='income');if(S.tab==='expense')t=t.filter(x=>x.type==='expense');return t.slice().sort((a,b)=>b.date.localeCompare(a.date));}
+
+// ═══ RENDER HELPERS ═══
+function txItem(t,actions){const cls=t.type==='income'?'row-income':'row-expense';const ac=t.type==='income'?'#2e7d32':'#c62828';const ic=CAT_ICONS[t.category]||'📦';return `<div class="tx-item ${cls}"><div class="tx-dot" style="background:${t.type==='income'?'#e8f5e9':'#fff3e0'}">${ic}</div><div class="tx-info"><div class="tx-desc">${t.desc}</div><div class="tx-meta">${fd(t.date)} · ${t.category} · ${t.source}</div></div><div style="display:flex;align-items:center;gap:6px;"><div class="tx-amt" style="color:${ac}">${t.type==='income'?'+':'-'}${inrF(t.amount)}</div>${actions?`<div style="display:flex;gap:3px;"><button class="bico" onclick="openEditTx(${t.id})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button class="bico danger" onclick="delTx(${t.id})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4h6v2"/></svg></button></div>`:''}</div></div>`;}
+function salBadge(type){return `<span class="badge b-${type}">${type==='salary'?'💼 Salary':type==='advance'?'⚡ Advance':'⏰ Wage'}</span>`;}
+function statusBadge(s){return `<span class="badge b-${s}">${s==='paid'?'✓ Paid':s==='unpaid'?'✗ Unpaid':'½ Partial'}</span>`;}
+
+// ═══════════ DASHBOARD ═══════════
+function pgDashboard(){
+  const mt=S.fm?S.transactions.filter(x=>x.date.startsWith(S.fm)):S.transactions;
+  const inc=mt.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0);
+  const exp=mt.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
+  const net=inc-exp;
+  const totSal=S.salaryRecords.filter(r=>r.status!=='paid'&&r.type==='salary').reduce((a,r)=>a+r.amount,0);
+  const totAdv=S.salaryRecords.filter(r=>r.status==='paid'&&r.type==='advance').reduce((a,r)=>a+r.amount,0);
+  const pLent=S.creditBalances.filter(c=>c.type==='lent'&&c.status==='pending').reduce((a,c)=>a+c.amount,0);
+  const recent=mt.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+  return `
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;background:#e8f0fe;border-radius:12px;padding:10px 13px;">
+    <div style="width:34px;height:34px;border-radius:50%;background:#1565c0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;">${ini(CU.name)}</div>
+    <div><div style="font-size:13px;font-weight:800;color:#1a1a2e">Hello, ${CU.name}! 👋</div><div style="font-size:10px;color:#1565c0;font-weight:700">Welcome back</div></div>
+  </div>
+  <div class="fbar"><input type="month" class="fi" style="font-size:12px;padding:6px 9px;flex:1" value="${S.fm}" onchange="S.fm=this.value;render()">${S.fm?`<button class="btn btn-sm" onclick="S.fm='';render()">All</button>`:''}</div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="si">⬆️</div><div class="sv" style="color:#2e7d32">${inrF(inc)}</div><div class="sl">Income</div></div>
+    <div class="stat-card"><div class="si">⬇️</div><div class="sv" style="color:#c62828">${inrF(exp)}</div><div class="sl">Expenses</div></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="si">${net>=0?'💰':'⚠️'}</div><div class="sv" style="color:${net>=0?'#1565c0':'#c62828'}">${inrF(net)}</div><div class="sl">Net Balance</div></div>
+    <div class="stat-card"><div class="si">👥</div><div class="sv" style="color:#6a1b9a">${inrF(totSal)}</div><div class="sl">Salary Due</div></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="si">⚡</div><div class="sv" style="color:#e65100">${inrF(totAdv)}</div><div class="sl">Advances Given</div></div>
+    <div class="stat-card"><div class="si">🤝</div><div class="sv" style="color:#00695c">${inrF(pLent)}</div><div class="sl">To Receive</div></div>
+  </div>
+  <div class="sec-card">
+    <div class="sec-hdr"><span class="sec-hdr-t">Recent Transactions</span><button class="btn btn-sm" onclick="showPage('transactions')">View all →</button></div>
+    ${recent.length?recent.map(t=>txItem(t,false)).join(''):`<div class="empty"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>No transactions</div>`}
+  </div>`;
+}
+
+// ═══════════ TRANSACTIONS ═══════════
+function pgTransactions(){
+  const list=filteredTx();
+  const inc=list.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0);
+  const exp=list.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
+  return `
+  <div class="tabs"><div class="tab ${S.tab==='all'?'active':''}" onclick="S.tab='all';render()">All</div><div class="tab ${S.tab==='income'?'active':''}" onclick="S.tab='income';render()">Income</div><div class="tab ${S.tab==='expense'?'active':''}" onclick="S.tab='expense';render()">Expenses</div></div>
+  <div class="fbar"><input type="month" class="fi" style="font-size:12px;padding:6px 9px;flex:1" value="${S.fm}" onchange="S.fm=this.value;render()">${S.fm?`<button class="btn btn-sm" onclick="S.fm='';render()">Clear</button>`:''}</div>
+  <div class="chip-row">
+    <div class="chip" style="background:#fffde7;color:#2e7d32">${inrFull(inc)} in</div>
+    <div class="chip" style="background:#fff8f0;color:#c62828">${inrFull(exp)} out</div>
+    <div class="chip" style="background:#e3f2fd;color:#1565c0">${inrFull(inc-exp)} net</div>
+  </div>
+  <div style="display:flex;gap:7px;margin-bottom:11px;">
+    <button class="btn btn-success btn-sm" onclick="openAddTx('income')">+ Income</button>
+    <button class="btn btn-primary btn-sm" onclick="openAddTx('expense')">+ Expense</button>
+  </div>
+  <div class="sec-card">
+    <div class="sec-hdr"><span class="sec-hdr-t">${list.length} transaction${list.length!==1?'s':''}</span></div>
+    ${list.length?list.map(t=>txItem(t,true)).join(''):`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>No transactions</div>`}
+  </div>`;
+}
+
+// ═══════════ STAFF ═══════════
+function pgStaff(){
+  const tabs=['list','salary','advance','wages'];
+  const tabLabels=['👥 Staff','💼 Salary','⚡ Advance','⏰ Wages'];
+  return `
+  <div class="tabs">${tabs.map((t,i)=>`<div class="tab ${S.staffTab===t?'active':''}" onclick="S.staffTab='${t}';render()">${tabLabels[i]}</div>`).join('')}</div>
+  ${S.staffTab==='list'?renderStaffList():S.staffTab==='salary'?renderSalaryList('salary'):S.staffTab==='advance'?renderSalaryList('advance'):renderSalaryList('wage')}`;
+}
+
+function renderStaffList(){
+  return `
+  <button class="btn btn-primary btn-sm" style="margin-bottom:11px" onclick="openAddStaff()">+ Add Staff</button>
+  ${S.staff.length?S.staff.map(s=>{
+    const recs=S.salaryRecords.filter(r=>r.staffId===s.id);
+    const paid=recs.filter(r=>r.type==='salary'&&r.status==='paid').reduce((a,r)=>a+r.amount,0);
+    const adv=recs.filter(r=>r.type==='advance'&&r.status==='paid').reduce((a,r)=>a+r.amount,0);
+    const wages=recs.filter(r=>r.type==='wage'&&r.status==='paid').reduce((a,r)=>a+r.amount,0);
+    const col=avc(s.name);
+    return `<div class="staff-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="s-avatar" style="background:${col}22;color:${col}">${ini(s.name)}</div>
+          <div><div style="font-size:14px;font-weight:800">${s.name}</div><div style="font-size:11px;color:var(--text2);font-weight:600">${s.role||'Staff'} ${s.phone?'· '+s.phone:''}</div></div>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button class="bico" onclick="openEditStaff(${s.id})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="bico danger" onclick="delStaff(${s.id})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4h6v2"/></svg></button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+        <div style="background:#e3f2fd;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:12px;font-weight:800;color:#1565c0">${inrF(s.monthlySalary)}</div><div style="font-size:9px;color:#1565c0;font-weight:700">Monthly</div></div>
+        <div style="background:#f3e5f5;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:12px;font-weight:800;color:#6a1b9a">${inrF(adv)}</div><div style="font-size:9px;color:#6a1b9a;font-weight:700">Advances</div></div>
+        <div style="background:#e0f2f1;border-radius:8px;padding:7px;text-align:center;"><div style="font-size:12px;font-weight:800;color:#00695c">${inrF(wages)}</div><div style="font-size:9px;color:#00695c;font-weight:700">Wages</div></div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" onclick="openAddSal(${s.id},'salary')">+ Salary</button>
+        <button class="btn btn-sm btn-purple" onclick="openAddSal(${s.id},'advance')">+ Advance</button>
+        <button class="btn btn-sm btn-teal" onclick="openAddSal(${s.id},'wage')">+ Wage</button>
+      </div>
+    </div>`;
+  }).join(''):`<div class="empty"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>No staff added yet</div>`}`;
+}
+
+function renderSalaryList(type){
+  const fmFilter=curMonth();
+  const recs=S.salaryRecords.filter(r=>r.type===type).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const total=recs.reduce((a,r)=>a+r.amount,0);
+  const paid=recs.filter(r=>r.status==='paid').reduce((a,r)=>a+r.amount,0);
+  const unpaid=recs.filter(r=>r.status!=='paid').reduce((a,r)=>a+r.amount,0);
+  const typeLabel=type==='salary'?'Salary':type==='advance'?'Advance':'Wages';
+  const btnCls=type==='salary'?'btn-primary':type==='advance'?'btn-purple':'btn-teal';
+  return `
+  <div class="stat-row">
+    <div class="stat-card"><div class="si">${type==='salary'?'💼':type==='advance'?'⚡':'⏰'}</div><div class="sv" style="color:#1565c0">${inrF(total)}</div><div class="sl">Total ${typeLabel}</div></div>
+    <div class="stat-card"><div class="si">✅</div><div class="sv" style="color:#2e7d32">${inrF(paid)}</div><div class="sl">Paid</div></div>
+  </div>
+  ${unpaid>0?`<div class="stat-card" style="margin-bottom:11px;"><div class="si">⏳</div><div class="sv" style="color:#c62828">${inrF(unpaid)}</div><div class="sl">Unpaid / Pending</div></div>`:''}
+  <button class="btn ${btnCls} btn-sm" style="margin-bottom:11px" onclick="openAddSal('','${type}')">+ Add ${typeLabel}</button>
+  <div class="sec-card">
+    <div class="sec-hdr"><span class="sec-hdr-t">${recs.length} ${typeLabel} Record${recs.length!==1?'s':''}</span></div>
+    ${recs.length?recs.map(r=>{
+      const staff=S.staff.find(s=>s.id===r.staffId);
+      const col=staff?avc(staff.name):'#999';
+      return `<div style="display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--border);" class="${r.status==='paid'?'row-income':'row-expense'}">
+        <div class="p-avatar" style="background:${col}22;color:${col}">${staff?ini(staff.name):'?'}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:800">${staff?staff.name:'Unknown'}</div>
+          <div style="font-size:10px;color:var(--text2);font-weight:600">${fd(r.date)} · ${r.month} ${r.notes?'· '+r.notes:''}</div>
+          <div style="margin-top:3px;">${salBadge(r.type)} ${statusBadge(r.status)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:13px;font-weight:900;color:${r.status==='paid'?'#2e7d32':'#c62828'}">${inrFull(r.amount)}</div>
+          <div style="display:flex;gap:3px;margin-top:4px;justify-content:flex-end;">
+            ${r.status!=='paid'?`<button class="bico success" onclick="markPaid(${r.id})"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>`:''}
+            <button class="bico" onclick="openEditSal(${r.id})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button class="bico danger" onclick="delSal(${r.id})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4h6v2"/></svg></button>
+          </div>
+        </div>
+      </div>`;
+    }).join(''):`<div class="empty">No ${typeLabel.toLowerCase()} records yet</div>`}
+  </div>`;
+}
+
+// ═══════════ CREDITS ═══════════
+function pgCredits(){
+  const cb=S.creditBalances;
+  const pLent=cb.filter(c=>c.type==='lent'&&c.status==='pending').reduce((a,c)=>a+c.amount,0);
+  const pBorr=cb.filter(c=>c.type==='borrowed'&&c.status==='pending').reduce((a,c)=>a+c.amount,0);
+  const settled=cb.filter(c=>c.status==='settled').length;
+  const byP={};
+  cb.forEach(c=>{if(!byP[c.personName])byP[c.personName]={lent:0,borr:0,entries:[],settled:0};if(c.status==='pending'){if(c.type==='lent')byP[c.personName].lent+=c.amount;else byP[c.personName].borr+=c.amount;}else byP[c.personName].settled++;byP[c.personName].entries.push(c);});
+  return `
+  <div class="stat-row">
+    <div class="stat-card"><div class="si">📤</div><div class="sv" style="color:#e65100">${inrF(pLent)}</div><div class="sl">You Lent</div></div>
+    <div class="stat-card"><div class="si">📥</div><div class="sv" style="color:#3949ab">${inrF(pBorr)}</div><div class="sl">You Borrowed</div></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="si">⚖️</div><div class="sv" style="color:${pLent>=pBorr?'#e65100':'#3949ab'}">${inrF(Math.abs(pLent-pBorr))}</div><div class="sl">${pLent>=pBorr?'Net Receive':'Net Pay'}</div></div>
+    <div class="stat-card"><div class="si">✅</div><div class="sv" style="color:#2e7d32">${settled}</div><div class="sl">Settled</div></div>
+  </div>
+  ${Object.keys(byP).length?Object.entries(byP).map(([name,d])=>{
+    const net=d.lent-d.borr;const col=avc(name);
+    return `<div class="person-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <div class="p-avatar" style="background:${col}22;color:${col}">${ini(name)}</div>
+          <div><div style="font-size:13px;font-weight:800">${name}</div><div style="font-size:10px;color:var(--text2);font-weight:600">${d.entries.length} entr${d.entries.length===1?'y':'ies'} · ${d.settled} settled</div></div>
+        </div>
+        <div style="text-align:right;"><div style="font-size:10px;color:var(--text2);font-weight:700">${net>0?'to receive':net<0?'to pay':'settled'}</div><div style="font-size:15px;font-weight:900;color:${net>0?'#e65100':net<0?'#3949ab':'#2e7d32'}">${inrFull(Math.abs(net))}</div></div>
+      </div>
+      ${d.entries.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div style="display:flex;align-items:center;gap:7px;padding:7px 0;border-top:1px solid var(--border);">
+        <span class="badge b-${e.type}">${e.type==='lent'?'↑':'↓'} ${e.type}</span>
+        <div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:800">${inrFull(e.amount)}</div><div style="font-size:10px;color:var(--text2)">${fd(e.date)}${e.dueDate?' · Due '+fd(e.dueDate):''}${e.notes?' · '+e.notes:''}</div></div>
+        <span class="badge b-${e.status}">${e.status==='settled'?'✓':'⏳'}</span>
+        <div style="display:flex;gap:3px;">
+          ${e.status==='pending'?`<button class="bico success" onclick="settleCb(${e.id})"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>`:''}
+          <button class="bico" onclick="openEditCb(${e.id})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="bico danger" onclick="delCb(${e.id})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4h6v2"/></svg></button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }).join(''):`<div class="empty"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>No entries yet</div>`}`;
+}
+
+// ═══════════ REPORTS ═══════════
+function pgReports(){
+  const txData=rfTx();const salData=rfSal();
+  const inc=txData.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0);
+  const exp=txData.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
+  const net=inc-exp;
+  const savings=inc>0?Math.round(net/inc*100):0;
+  const totSal=salData.filter(r=>r.type==='salary').reduce((a,r)=>a+r.amount,0);
+  const totAdv=salData.filter(r=>r.type==='advance').reduce((a,r)=>a+r.amount,0);
+  const totWage=salData.filter(r=>r.type==='wage').reduce((a,r)=>a+r.amount,0);
+  const paidSal=salData.filter(r=>r.type==='salary'&&r.status==='paid').reduce((a,r)=>a+r.amount,0);
+  const unpaidSal=salData.filter(r=>r.type==='salary'&&r.status!=='paid').reduce((a,r)=>a+r.amount,0);
+  const catExp=Object.entries(gby(txData.filter(x=>x.type==='expense'),'category')).sort((a,b)=>b[1]-a[1]);
+  const catInc=Object.entries(gby(txData.filter(x=>x.type==='income'),'category')).sort((a,b)=>b[1]-a[1]);
+  const maxCE=catExp.length?catExp[0][1]:1;
+  const maxCI=catInc.length?catInc[0][1]:1;
+  // Per-staff salary summary
+  const staffSalSum=S.staff.map(s=>{
+    const rs=salData.filter(r=>r.staffId===s.id);
+    return {name:s.name,salary:rs.filter(r=>r.type==='salary').reduce((a,r)=>a+r.amount,0),advance:rs.filter(r=>r.type==='advance').reduce((a,r)=>a+r.amount,0),wage:rs.filter(r=>r.type==='wage').reduce((a,r)=>a+r.amount,0),unpaid:rs.filter(r=>r.status!=='paid').reduce((a,r)=>a+r.amount,0)};
+  }).filter(s=>s.salary+s.advance+s.wage>0);
+  // Monthly trend
+  const byM={};txData.forEach(t=>{const m=t.date.slice(0,7);if(!byM[m])byM[m]={inc:0,exp:0};if(t.type==='income')byM[m].inc+=t.amount;else byM[m].exp+=t.amount;});
+  const months=Object.keys(byM).sort().slice(-6);
+  const presets=[{k:'today',l:'Today'},{k:'week',l:'7 Days'},{k:'month',l:'Month'},{k:'3m',l:'3 Mo'},{k:'6m',l:'6 Mo'},{k:'year',l:'1 Year'},{k:'all',l:'All'}];
+  return `
+  <div class="date-range-card">
+    <div style="font-size:11px;font-weight:800;color:var(--indigo);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px;">📅 Date Range</div>
+    <div class="fr" style="margin-bottom:9px;">
+      <div><div style="font-size:9px;font-weight:800;color:var(--indigo);margin-bottom:3px;text-transform:uppercase;">From</div><input type="date" class="fi" style="font-size:12px;padding:7px 9px;border-color:#c5cdf7" value="${S.rFrom}" onchange="S.rFrom=this.value;S.rPreset='custom';render()"></div>
+      <div><div style="font-size:9px;font-weight:800;color:var(--indigo);margin-bottom:3px;text-transform:uppercase;">To</div><input type="date" class="fi" style="font-size:12px;padding:7px 9px;border-color:#c5cdf7" value="${S.rTo}" onchange="S.rTo=this.value;S.rPreset='custom';render()"></div>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">${presets.map(p=>`<button class="preset-btn ${S.rPreset===p.k?'ap':''}" onclick="setPreset('${p.k}')">${p.l}</button>`).join('')}</div>
+    <div style="font-size:10px;color:var(--indigo);margin-top:7px;font-weight:700;">${S.rFrom||S.rTo?(S.rFrom?fdl(S.rFrom):'Start')+' → '+(S.rTo?fdl(S.rTo):'Today'):'All time'} · <b>${txData.length}</b> transactions</div>
+  </div>
+  <!-- Finance summary -->
+  <div class="stat-row">
+    <div class="stat-card"><div class="si">⬆️</div><div class="sv" style="color:#2e7d32">${inrF(inc)}</div><div class="sl">Income</div></div>
+    <div class="stat-card"><div class="si">⬇️</div><div class="sv" style="color:#c62828">${inrF(exp)}</div><div class="sl">Expenses</div></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="si">💰</div><div class="sv" style="color:${net>=0?'#1565c0':'#c62828'}">${inrF(net)}</div><div class="sl">Net</div></div>
+    <div class="stat-card"><div class="si">📊</div><div class="sv" style="color:#1565c0">${savings}%</div><div class="sl">Savings Rate</div></div>
+  </div>
+  <!-- Expense & income detail -->
+  <div class="sec-card" style="padding:13px;margin-bottom:11px;">
+    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:9px;">Finance Summary</div>
+    ${[['Total Transactions',txData.length,null],['Total Income',inrFull(inc),'#2e7d32'],['Total Expenses',inrFull(exp),'#c62828'],['Net Savings',inrFull(net),net>=0?'#1565c0':'#c62828'],['Savings Rate',savings+'%','#1565c0']].map(([l,v,c])=>`<div class="info-row"><span style="color:var(--text2);font-weight:700">${l}</span><b style="color:${c||'var(--text)'}">${v}</b></div>`).join('')}
+  </div>
+  <!-- Staff salary summary -->
+  <div class="sec-card" style="padding:13px;margin-bottom:11px;">
+    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:9px;">Staff Salary Report</div>
+    ${[['Total Salary Paid',inrFull(paidSal),'#2e7d32'],['Total Salary Unpaid',inrFull(unpaidSal),'#c62828'],['Total Advances Given',inrFull(totAdv),'#6a1b9a'],['Total Wages Paid',inrFull(totWage),'#00695c'],['Total Staff Cost',inrFull(totSal+totAdv+totWage),'#1565c0']].map(([l,v,c])=>`<div class="info-row"><span style="color:var(--text2);font-weight:700">${l}</span><b style="color:${c}">${v}</b></div>`).join('')}
+    ${staffSalSum.length?`<div style="margin-top:10px;"><div style="font-size:10px;font-weight:800;color:var(--text2);text-transform:uppercase;margin-bottom:7px;">Per Staff Breakdown</div>
+    ${staffSalSum.map(s=>{const col=avc(s.name);return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);"><div class="p-avatar" style="width:30px;height:30px;font-size:11px;background:${col}22;color:${col}">${ini(s.name)}</div><div style="flex:1"><div style="font-size:12px;font-weight:800">${s.name}</div><div style="font-size:10px;color:var(--text2)">Sal: ${inrF(s.salary)} · Adv: ${inrF(s.advance)} · Wage: ${inrF(s.wage)}</div></div>${s.unpaid>0?`<span style="font-size:11px;font-weight:900;color:#c62828">Due: ${inrF(s.unpaid)}</span>`:`<span style="font-size:11px;font-weight:900;color:#2e7d32">All Paid</span>`}</div>`;}).join('')}</div>`:''}
+  </div>
+  <!-- Monthly trend -->
+  ${months.length?`<div class="sec-card" style="padding:13px;margin-bottom:11px;">
+    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:9px;">Monthly Trend</div>
+    ${months.map(m=>{const d=byM[m];const n2=d.inc-d.exp;const mv=Math.max(...months.map(x=>Math.max(byM[x].inc,byM[x].exp)),1);const iw=Math.round(d.inc/mv*100);const ew=Math.round(d.exp/mv*100);return `<div style="margin-bottom:9px;"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;font-weight:800"><span>${new Date(m+'-01').toLocaleDateString('en-IN',{month:'short',year:'2-digit'})}</span><span style="color:${n2>=0?'#2e7d32':'#c62828'}">${n2>=0?'+':''}${inrF(n2)}</span></div><div style="display:flex;gap:3px;flex-direction:column;"><div style="display:flex;align-items:center;gap:5px;"><span style="font-size:9px;width:10px;color:#2e7d32">▲</span><div class="btrack"><div class="bfill" style="width:${iw}%;background:#43a047"></div></div><span style="font-size:9px;color:#2e7d32;width:40px;text-align:right;font-weight:800">${inrF(d.inc)}</span></div><div style="display:flex;align-items:center;gap:5px;"><span style="font-size:9px;width:10px;color:#c62828">▼</span><div class="btrack"><div class="bfill" style="width:${ew}%;background:#e53935"></div></div><span style="font-size:9px;color:#c62828;width:40px;text-align:right;font-weight:800">${inrF(d.exp)}</span></div></div></div>`;}).join('')}
+  </div>`:''}
+  ${catExp.length?`<div class="sec-card" style="padding:13px;margin-bottom:11px;"><div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:9px;">Top Expenses</div>${catExp.map(([k,v],i)=>`<div class="br-row"><span class="br-label">${CAT_ICONS[k]||'📦'} ${k}</span><div class="btrack"><div class="bfill" style="width:${Math.round(v/maxCE*100)}%;background:${COLORS[i%COLORS.length]}"></div></div><span class="br-val">${inrF(v)}</span></div>`).join('')}</div>`:''}
+  ${catInc.length?`<div class="sec-card" style="padding:13px;margin-bottom:11px;"><div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:9px;">Income Sources</div>${catInc.map(([k,v],i)=>`<div class="br-row"><span class="br-label">${CAT_ICONS[k]||'💼'} ${k}</span><div class="btrack"><div class="bfill" style="width:${Math.round(v/maxCI*100)}%;background:#43a047"></div></div><span class="br-val" style="color:#2e7d32">${inrF(v)}</span></div>`).join('')}</div>`:''}
+  <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;" onclick="exportCSV()">⬇ Export CSV</button>`;
+}
+
+// ═══════════ SETTINGS ═══════════
+function pgSettings(){return `
+  <div class="sec-card" style="margin-bottom:11px;">
+    <div class="sec-hdr"><span class="sec-hdr-t">Account</span></div>
+    <div class="setting-item"><div><div class="s-label">${CU.name}</div><div class="s-sub">@${CU.u}</div></div><button class="btn btn-sm btn-danger" onclick="doLogout()">Logout</button></div>
+  </div>
+  <div class="sec-card" style="margin-bottom:11px;">
+    <div class="sec-hdr"><span class="sec-hdr-t">Data</span></div>
+    <div class="setting-item"><div><div class="s-label">Export CSV</div><div class="s-sub">Download transactions</div></div><button class="btn btn-sm btn-primary" onclick="exportCSV()">Export</button></div>
+    <div class="setting-item"><div class="s-label">Transactions</div><span style="font-size:14px;font-weight:800">${S.transactions.length}</span></div>
+    <div class="setting-item"><div class="s-label">Staff Members</div><span style="font-size:14px;font-weight:800">${S.staff.length}</span></div>
+    <div class="setting-item"><div class="s-label">Salary Records</div><span style="font-size:14px;font-weight:800">${S.salaryRecords.length}</span></div>
+    <div class="setting-item"><div><div class="s-label">Clear All Data</div><div class="s-sub">Cannot be undone</div></div><button class="btn btn-sm btn-danger" onclick="clearAll()">Clear</button></div>
+  </div>
+  <div class="sec-card"><div class="sec-hdr"><span class="sec-hdr-t">About</span></div>
+    <div class="setting-item"><div class="s-label">Currency</div><span style="font-size:13px;font-weight:800">INR (₹)</span></div>
+    <div class="setting-item"><div class="s-label">Version</div><span style="font-size:13px">5.0.0</span></div>
+  </div>`;}
+
+// ═══════════ MODAL RENDER ═══════════
+function renderModal(){
+  const root=document.getElementById('modal-root');
+  if(S.showTxModal){
+    const f=S.txForm;const isInc=f.type==='income';const cats=isInc?CATS_INC:CATS_EXP;
+    root.innerHTML=`<div class="modal-ov" onclick="if(event.target===this)closeTxModal()"><div class="modal" style="background:${isInc?'#f6fdf6':'#fffdf0'}"><div class="mdrag"></div><div class="mt">${S.editTxId?'Edit':'New'} Transaction</div>
+    <div class="type-sel"><div class="to ${f.type==='income'?'t-in':''}" onclick="S.txForm.type='income';S.txForm.category='Salary';renderModal()">⬆ Income</div><div class="to ${f.type==='expense'?'t-ex':''}" onclick="S.txForm.type='expense';S.txForm.category='Groceries';renderModal()">⬇ Expense</div></div>
+    <div class="fr"><div class="fg"><label class="fl">Date *</label><input class="fi" type="date" value="${f.date}" oninput="S.txForm.date=this.value"></div><div class="fg"><label class="fl">Amount ₹ *</label><input class="fi" type="number" min="0" step="1" placeholder="0" value="${f.amount}" oninput="S.txForm.amount=this.value" inputmode="numeric"></div></div>
+    <div class="fg"><label class="fl">Description *</label><input class="fi" type="text" placeholder="e.g. Grocery Shopping" value="${f.desc}" oninput="S.txForm.desc=this.value"></div>
+    <div class="fr"><div class="fg"><label class="fl">Category</label><select class="fi" onchange="S.txForm.category=this.value">${cats.map(c=>`<option value="${c}" ${f.category===c?'selected':''}>${CAT_ICONS[c]||''} ${c}</option>`).join('')}</select></div><div class="fg"><label class="fl">Source</label><select class="fi" onchange="S.txForm.source=this.value">${SOURCES.map(s=>`<option value="${s}" ${f.source===s?'selected':''}>${s}</option>`).join('')}</select></div></div>
+    <div class="fg"><label class="fl">Notes</label><input class="fi" type="text" placeholder="Optional" value="${f.notes||''}" oninput="S.txForm.notes=this.value"></div>
+    <div class="ma"><button class="btn" onclick="closeTxModal()">Cancel</button><button class="btn ${isInc?'btn-success':'btn-primary'}" onclick="saveTx()">${S.editTxId?'Update':'Save'}</button></div>
+    </div></div>`;
+  } else if(S.showStaffModal){
+    const f=S.staffForm;
+    root.innerHTML=`<div class="modal-ov" onclick="if(event.target===this)closeStaffModal()"><div class="modal"><div class="mdrag"></div><div class="mt">${S.editStaffId?'Edit':'Add'} Staff Member</div>
+    <div class="fg"><label class="fl">Full Name *</label><input class="fi" type="text" placeholder="e.g. Ravi Kumar" value="${f.name||''}" oninput="S.staffForm.name=this.value"></div>
+    <div class="fr"><div class="fg"><label class="fl">Role / Designation</label><input class="fi" type="text" placeholder="e.g. Manager" value="${f.role||''}" oninput="S.staffForm.role=this.value"></div><div class="fg"><label class="fl">Phone</label><input class="fi" type="tel" placeholder="9876543210" value="${f.phone||''}" oninput="S.staffForm.phone=this.value" inputmode="numeric"></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Monthly Salary ₹ *</label><input class="fi" type="number" min="0" step="1" placeholder="0" value="${f.monthlySalary||''}" oninput="S.staffForm.monthlySalary=this.value" inputmode="numeric"></div><div class="fg"><label class="fl">Join Date</label><input class="fi" type="date" value="${f.joinDate||today()}" oninput="S.staffForm.joinDate=this.value"></div></div>
+    <div class="ma"><button class="btn" onclick="closeStaffModal()">Cancel</button><button class="btn btn-primary" onclick="saveStaff()">${S.editStaffId?'Update':'Add Staff'}</button></div>
+    </div></div>`;
+  } else if(S.showSalModal){
+    const f=S.salForm;
+    const typeColors={salary:'btn-primary',advance:'btn-purple',wage:'btn-teal'};
+    root.innerHTML=`<div class="modal-ov" onclick="if(event.target===this)closeSalModal()"><div class="modal"><div class="mdrag"></div><div class="mt">${S.editSalId?'Edit':'Add'} ${f.type==='salary'?'Salary':f.type==='advance'?'Advance':'Wage'} Record</div>
+    <div class="type-sel">
+      <div class="to" style="${f.type==='salary'?'background:#e3f2fd;color:#1565c0;font-weight:900;':''}" onclick="S.salForm.type='salary';renderModal()">💼 Salary</div>
+      <div class="to" style="${f.type==='advance'?'background:#f3e5f5;color:#6a1b9a;font-weight:900;':''}" onclick="S.salForm.type='advance';renderModal()">⚡ Advance</div>
+      <div class="to" style="${f.type==='wage'?'background:#e0f2f1;color:#00695c;font-weight:900;':''}" onclick="S.salForm.type='wage';renderModal()">⏰ Wage</div>
+    </div>
+    <div class="fg"><label class="fl">Staff Member *</label><select class="fi" onchange="S.salForm.staffId=this.value;if(this.value&&S.salForm.type==='salary'){const s=S.staff.find(x=>x.id==this.value);if(s&&!S.editSalId)S.salForm.amount=s.monthlySalary;renderModal();}">
+      <option value="">Select Staff</option>${S.staff.map(s=>`<option value="${s.id}" ${f.staffId==s.id?'selected':''}>${s.name} (${s.role||'Staff'})</option>`).join('')}</select></div>
+    <div class="fr"><div class="fg"><label class="fl">Amount ₹ *</label><input class="fi" type="number" min="0" step="1" placeholder="0" value="${f.amount||''}" oninput="S.salForm.amount=this.value" inputmode="numeric"></div><div class="fg"><label class="fl">Date *</label><input class="fi" type="date" value="${f.date}" oninput="S.salForm.date=this.value"></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Month</label><input class="fi" type="month" value="${f.month||curMonth()}" oninput="S.salForm.month=this.value"></div><div class="fg"><label class="fl">Status</label><select class="fi" onchange="S.salForm.status=this.value"><option value="paid" ${f.status==='paid'?'selected':''}>✓ Paid</option><option value="unpaid" ${f.status==='unpaid'?'selected':''}>✗ Unpaid</option><option value="partial" ${f.status==='partial'?'selected':''}>½ Partial</option></select></div></div>
+    <div class="fg"><label class="fl">Notes</label><input class="fi" type="text" placeholder="Optional" value="${f.notes||''}" oninput="S.salForm.notes=this.value"></div>
+    <div class="ma"><button class="btn" onclick="closeSalModal()">Cancel</button><button class="btn ${typeColors[f.type]||'btn-primary'}" onclick="saveSal()">${S.editSalId?'Update':'Save'}</button></div>
+    </div></div>`;
+  } else if(S.showCbModal){
+    const f=S.cbForm;
+    root.innerHTML=`<div class="modal-ov" onclick="if(event.target===this)closeCbModal()"><div class="modal"><div class="mdrag"></div><div class="mt">${S.editCbId?'Edit':'Add'} Credit Entry</div>
+    <div class="type-sel"><div class="to" style="${f.type==='lent'?'background:#fff3e0;color:#e65100;font-weight:900;':''}" onclick="S.cbForm.type='lent';renderModal()">📤 I Lent</div><div class="to" style="${f.type==='borrowed'?'background:#e8eaf6;color:#3949ab;font-weight:900;':''}" onclick="S.cbForm.type='borrowed';renderModal()">📥 I Borrowed</div></div>
+    <div class="fg"><label class="fl">Person Name *</label><input class="fi" type="text" placeholder="e.g. Rahul Sharma" value="${f.personName||''}" oninput="S.cbForm.personName=this.value"></div>
+    <div class="fr"><div class="fg"><label class="fl">Amount ₹ *</label><input class="fi" type="number" min="0" step="1" placeholder="0" value="${f.amount||''}" oninput="S.cbForm.amount=this.value" inputmode="numeric"></div><div class="fg"><label class="fl">Date</label><input class="fi" type="date" value="${f.date}" oninput="S.cbForm.date=this.value"></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Due Date</label><input class="fi" type="date" value="${f.dueDate||''}" oninput="S.cbForm.dueDate=this.value"></div><div class="fg"><label class="fl">Status</label><select class="fi" onchange="S.cbForm.status=this.value"><option value="pending" ${f.status==='pending'?'selected':''}>⏳ Pending</option><option value="settled" ${f.status==='settled'?'selected':''}>✓ Settled</option></select></div></div>
+    <div class="fg"><label class="fl">Notes</label><input class="fi" type="text" placeholder="Optional" value="${f.notes||''}" oninput="S.cbForm.notes=this.value"></div>
+    <div class="ma"><button class="btn" onclick="closeCbModal()">Cancel</button><button class="btn btn-primary" onclick="saveCb()">${S.editCbId?'Update':'Save'}</button></div>
+    </div></div>`;
+  } else {
+    root.innerHTML='';
+  }
+}
+
+// ═══════════ TOPBAR ═══════════
+function updateTopbar(){
+  const titles={dashboard:'💸 Money Manager',transactions:'📋 Transactions',staff:'👥 Staff',credits:'🤝 Credits',reports:'📊 Reports',settings:'⚙️ Settings'};
+  const subs={dashboard:S.fm?mName(S.fm):'All time',transactions:'Track every rupee',staff:'Salary · Advances · Wages',credits:'Lent & borrowed',reports:'Insights & analysis',settings:'Preferences'};
+  document.getElementById('ttitle').textContent=titles[S.page]||'';
+  document.getElementById('tsub').textContent=subs[S.page]||'';
+  const ta=document.getElementById('tactions');
+  let extra='';
+  if(S.page==='staff')extra=`<button class="btn btn-sm btn-primary" onclick="openAddStaff()">+ Staff</button>`;
+  else if(S.page==='credits')extra=`<button class="btn btn-sm btn-primary" onclick="openAddCb()">+ Add</button>`;
+  else if(S.page==='reports')extra=`<button class="btn btn-sm" onclick="exportCSV()">⬇ CSV</button>`;
+  ta.innerHTML=extra+`<button class="btn btn-sm" style="color:var(--red);border-color:#ffcdd2;padding:5px 7px;" onclick="doLogout()"><svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>`;
+}
+
+function exportCSV(){
+  const rows=[['Date','Description','Category','Source','Type','Amount','Notes'],...S.transactions.map(t=>[t.date,t.desc,t.category,t.source,t.type,t.amount,t.notes||''])];
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download='transactions.csv';a.click();
+}
+function clearAll(){if(confirm('Delete ALL data?')){S.transactions=[];S.staff=[];S.salaryRecords=[];S.creditBalances=[];render();}}
+
+function render(){
+  if(!CU)return;
+  updateTopbar();
+  const c=document.getElementById('content');if(!c)return;
+  if(S.page==='dashboard')c.innerHTML=pgDashboard();
+  else if(S.page==='transactions')c.innerHTML=pgTransactions();
+  else if(S.page==='staff')c.innerHTML=pgStaff();
+  else if(S.page==='credits')c.innerHTML=pgCredits();
+  else if(S.page==='reports')c.innerHTML=pgReports();
+  else c.innerHTML=pgSettings();
+  renderModal();
+}
+</script>
+</body>
+</html>
